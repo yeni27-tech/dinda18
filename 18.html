@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIRTHDAY.EXE — For Dinda 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d001a;
+            font-family: 'VT323', monospace;
+            min-height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* CRT scanlines */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.12) 2px, rgba(0, 0, 0, 0.12) 4px);
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* Vignette */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+            pointer-events: none;
+            z-index: 9997;
+        }
+
+        /* Moving scanline */
+        .scanline {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(transparent, rgba(0, 255, 200, 0.03), transparent);
+            animation: scanMove 10s linear infinite;
+            pointer-events: none;
+            z-index: 9996;
+            top: -40%;
+        }
+
+        @keyframes scanMove {
+            from {
+                top: -40%;
+            }
+
+            to {
+                top: 140%;
+            }
+        }
+
+        canvas#confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ─────── SCREENS ─────── */
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .screen.off {
+            display: none;
+        }
+
+        /* Corner decorations */
+        .corners::before,
+        .corners::after,
+        .screen>.c2::before,
+        .screen>.c2::after {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-color: rgba(255, 0, 128, 0.45);
+            border-style: solid;
+        }
+
+        .corners::before {
+            top: 18px;
+            left: 18px;
+            border-width: 3px 0 0 3px;
+        }
+
+        .corners::after {
+            top: 18px;
+            right: 18px;
+            border-width: 3px 3px 0 0;
+        }
+
+        .screen>.c2::before {
+            bottom: 18px;
+            left: 18px;
+            border-width: 0 0 3px 3px;
+        }
+
+        .screen>.c2::after {
+            bottom: 18px;
+            right: 18px;
+            border-width: 0 3px 3px 0;
+        }
+
+        /* ─────── BOOT ─────── */
+        #boot {
+            background: #000;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 3rem 2rem;
+        }
+
+        .boot-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1rem, 3.5vw, 1.8rem);
+            color: #ff0080;
+            text-shadow: 0 0 20px #ff0080, 0 0 50px #ff0080;
+            margin-bottom: 1.5rem;
+            animation: glitch 4s infinite;
+            width: 100%;
+            text-align: left;
+        }
+
+        @keyframes glitch {
+
+            0%,
+            88%,
+            100% {
+                transform: translate(0);
+                filter: none;
+            }
+
+            90% {
+                transform: translate(-3px, 1px);
+                filter: hue-rotate(90deg);
+            }
+
+            92% {
+                transform: translate(3px, -1px);
+                filter: hue-rotate(-90deg);
+            }
+
+            94% {
+                transform: translate(-1px, 2px);
+            }
+
+            96% {
+                transform: translate(2px, -2px);
+                filter: hue-rotate(45deg);
+            }
+        }
+
+        .boot-line {
+            font-size: clamp(0.85rem, 2vw, 1.1rem);
+            text-align: left;
+            margin: 3px 0;
+        }
+
+        .c-green {
+            color: #00ff41;
+        }
+
+        .c-pink {
+            color: #ff0080;
+            text-shadow: 0 0 8px #ff0080;
+        }
+
+        .c-yellow {
+            color: #FFE000;
+        }
+
+        .c-dim {
+            color: #1a3d1a;
+        }
+
+        .boot-bar-wrap {
+            width: min(440px, 90vw);
+            height: 22px;
+            border: 2px solid #00ff41;
+            background: #001205;
+            margin: 1.8rem 0 0.5rem;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .boot-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff41, #00ffcc);
+            transition: width 0.08s linear;
+            box-shadow: 0 0 12px #00ff41;
+        }
+
+        .boot-pct {
+            color: #00ff41;
+            font-size: 1rem;
+        }
+
+        /* ─────── WELCOME ─────── */
+        #welcome {
+            background: radial-gradient(ellipse at center, #200040 0%, #0d001a 100%);
+        }
+
+        .tag-line {
+            font-family: 'Press Start 2P', monospace;
+            color: #ff0080;
+            font-size: clamp(0.55rem, 1.5vw, 0.85rem);
+            text-shadow: 0 0 12px #ff0080;
+            letter-spacing: 3px;
+            margin-bottom: 0.8rem;
+        }
+
+        .big-name {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1.6rem, 6vw, 4rem);
+            background: linear-gradient(135deg, #ff0080, #FFE000, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.3;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 128, 0.5));
+            animation: nameFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes nameFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .welcome-sub {
+            font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+            color: rgba(255, 255, 255, 0.55);
+            margin: 1rem 0 2.5rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.5rem, 1.4vw, 0.75rem);
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 3px solid #ff0080;
+            color: #ff0080;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.35), inset 0 0 20px rgba(255, 0, 128, 0.08);
+            text-shadow: 0 0 10px #ff0080;
+            transition: all 0.2s;
+            animation: btnPulse 2s infinite;
+        }
+
+        .btn:hover {
+            background: #ff0080;
+            color: #000;
+            box-shadow: 0 0 40px rgba(255, 0, 128, 0.9);
+            transform: scale(1.05);
+            text-shadow: none;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes btnPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(255, 0, 128, 0.3), inset 0 0 15px rgba(255, 0, 128, 0.07);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 0, 128, 0.6), inset 0 0 25px rgba(255, 0, 128, 0.12);
+            }
+        }
+
+        /* floating pixels */
+        .fpx {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            animation: fpxUp 7s infinite;
+            opacity: 0;
+        }
+
+        @keyframes fpxUp {
+            0% {
+                opacity: 0;
+                transform: translateY(0);
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh);
+            }
+        }
+
+        /* ─────── LEVEL BADGE ─────── */
+        #lvBadge {
+            position: fixed;
+            top: 1rem;
+            right: 1.5rem;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            color: rgba(255, 255, 255, 0.35);
+            z-index: 1000;
+        }
+
+        /* ─────── PUZZLE SCREENS ─────── */
+        .puzzle-bg {
+            background: radial-gradient(ellipse at center, #1a0033 0%, #0d001a 100%);
+        }
+
+        .puzz-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.5rem, 1.5vw, 0.8rem);
+            color: #00ffff;
+            text-shadow: 0 0 12px #00ffff;
+            letter-spacing: 2px;
+            margin-bottom: 0.6rem;
+        }
+
+        .puzz-desc {
+            font-size: clamp(1.2rem, 3vw, 1.55rem);
+            color: rgba(255, 255, 255, 0.72);
+            margin-bottom: 1.8rem;
+            max-width: 580px;
+            line-height: 1.55;
+        }
+
+        .puzz-desc span {
+            color: #FFE000;
+        }
+
+        .feedback {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            min-height: 1.8rem;
+            transition: all 0.3s;
+        }
+
+        .fb-ok {
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .fb-err {
+            color: #ff4444;
+        }
+
+        /* Puzzle 1 — Find item */
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ibox {
+            width: 68px;
+            height: 68px;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ibox:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .ibox.glow {
+            border-color: #FFE000;
+            animation: itemGlow 1.6s infinite;
+        }
+
+        .ibox.wrong {
+            animation: shake 0.4s;
+            border-color: #ff4444;
+        }
+
+        .ibox.right {
+            border-color: #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.7);
+            animation: none;
+        }
+
+        @keyframes itemGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(255, 224, 0, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(255, 224, 0, 0.9), 0 0 50px rgba(255, 224, 0, 0.3);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* Puzzle 2 — Memory cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .mcard {
+            width: 80px;
+            height: 100px;
+            perspective: 600px;
+            cursor: pointer;
+        }
+
+        .mcard-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .mcard.flipped .mcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .mcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 2.2rem;
+        }
+
+        .mcard-back {
+            background: linear-gradient(135deg, #1a0033, #2d0057);
+            border-color: rgba(255, 0, 128, 0.4);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.1rem;
+            color: #ff0080;
+        }
+
+        .mcard-back::before {
+            content: '?';
+        }
+
+        .mcard-front {
+            background: linear-gradient(135deg, #0d001a, #1a0033);
+            border-color: #00ffff;
+            transform: rotateY(180deg);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.25);
+        }
+
+        .mcard.matched .mcard-front {
+            border-color: #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.55);
+        }
+
+        /* Puzzle 3 — Stars */
+        #screen-p3 {
+            position: relative;
+        }
+
+        #starCanvas {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .star-dot {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            cursor: pointer;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px rgba(255, 224, 0, 0.6));
+            transition: transform 0.2s;
+            user-select: none;
+        }
+
+        .star-dot:hover {
+            transform: scale(1.2);
+        }
+
+        .star-dot.sel {
+            filter: drop-shadow(0 0 22px rgba(255, 224, 0, 1));
+            animation: starBob 0.5s infinite alternate;
+        }
+
+        .star-dot.done {
+            filter: drop-shadow(0 0 22px rgba(0, 255, 65, 1));
+        }
+
+        @keyframes starBob {
+            from {
+                transform: scale(1)
+            }
+
+            to {
+                transform: scale(1.3)
+            }
+        }
+
+        /* ─────── FINAL ─────── */
+        #final {
+            background: radial-gradient(ellipse at center, #1a0033 0%, #0d001a 100%);
+            overflow-y: auto;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 3.5rem 2rem 5rem;
+        }
+
+        .final-wrap {
+            max-width: 680px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .final-head {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.6rem, 1.8vw, 1rem);
+            color: #ff0080;
+            text-shadow: 0 0 18px #ff0080;
+            text-align: center;
+            line-height: 2.2;
+            margin-bottom: 2.5rem;
+        }
+
+        .final-head span {
+            color: #00ffff;
+            font-size: 0.65em;
+        }
+
+        .msg-line {
+            font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+            color: rgba(255, 255, 255, 0);
+            line-height: 1.75;
+            margin-bottom: 0.5rem;
+            transition: color 0.9s ease, text-shadow 0.9s ease;
+        }
+
+        .msg-line.vis {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .msg-line.hi {
+            color: rgba(255, 255, 255, 0);
+            font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+        }
+
+        .msg-line.hi.vis {
+            color: #FFE000;
+            text-shadow: 0 0 12px rgba(255, 224, 0, 0.4);
+        }
+
+        .final-sig {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            color: #ff0080;
+            text-shadow: 0 0 10px #ff0080;
+            text-align: right;
+            line-height: 2;
+            margin-top: 2.5rem;
+            opacity: 0;
+            transition: opacity 1.2s;
+        }
+
+        /* mobile tweaks */
+        @media(max-width:560px) {
+            .ibox {
+                width: 54px;
+                height: 54px;
+                font-size: 1.6rem;
+            }
+
+            .item-grid {
+                gap: 0.7rem;
+            }
+
+            .mcard {
+                width: 64px;
+                height: 80px;
+            }
+
+            .card-grid {
+                gap: 0.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanline"></div>
+    <canvas id="confetti"></canvas>
+    <div id="lvBadge"></div>
+
+    <!-- ══ BOOT ══ -->
+    <div class="screen" id="boot">
+        <div class="boot-logo">BIRTHDAY.EXE</div>
+        <div id="bootLines"></div>
+        <div class="boot-bar-wrap">
+            <div class="boot-bar-fill" id="bootFill"></div>
+        </div>
+        <div class="boot-pct" id="bootPct">LOADING... 0%</div>
+    </div>
+
+    <!-- ══ WELCOME ══ -->
+    <div class="screen off" id="welcome">
+        <div class="corners"></div>
+        <div class="c2"></div>
+        <div class="tag-line">★ SPECIAL DELIVERY ★</div>
+        <div class="tag-line" style="color:#00ffff;text-shadow:0 0 12px #00ffff;">FOR:</div>
+        <div class="big-name">DINDA</div>
+        <div class="welcome-sub">
+            Happy 18th Birthday 🎂<br>
+            <span style="font-size:0.75em;opacity:0.45;">3 level of memories await...</span>
+        </div>
+        <button class="btn" onclick="go('p1')">▶ START GAME</button>
+    </div>
+
+    <!-- ══ PUZZLE 1 ══ -->
+    <div class="screen puzzle-bg off" id="p1">
+        <div class="corners"></div>
+        <div class="c2"></div>
+        <div class="puzz-title">★ LEVEL 01 — THE BEGINNING ★</div>
+        <div class="puzz-desc">
+            SMK. Kelas 11. Satu program yang mengubah segalanya.<br>
+            <span>Temukan apa yang mempertemukan kita.</span>
+        </div>
+        <div class="item-grid" id="p1Grid"></div>
+        <div class="feedback" id="fb1"></div>
+    </div>
+
+    <!-- ══ PUZZLE 2 ══ -->
+    <div class="screen puzzle-bg off" id="p2">
+        <div class="corners"></div>
+        <div class="c2"></div>
+        <div class="puzz-title">★ LEVEL 02 — 03 BULAN YANG CUKUP ★</div>
+        <div class="puzz-desc">
+            Singkat di kalender, abadi di hati.  ASEEEK!<br>
+            <span>Match semua kenangan yang tersembunyi.</span>
+        </div>
+        <div class="card-grid" id="p2Grid"></div>
+        <div class="feedback" id="fb2"></div>
+    </div>
+
+    <!-- ══ PUZZLE 3 ══ -->
+    <div class="screen puzzle-bg off" id="p3">
+        <canvas id="starCanvas"></canvas>
+        <div class="corners"></div>
+        <div class="c2"></div>
+        <div class="puzz-title" style="position:relative;z-index:10;">★ LEVEL 03 — 1.466 KM APART ★</div>
+        <div class="puzz-desc" style="position:relative;z-index:10;">
+            Jauh banget. Tapi hampir setiap hari, masih ketemu lewat telepon.<br>
+            <span>Hubungkan dua bintang yang selalu terhubung.</span>
+        </div>
+        <div id="sA" class="star-dot" onclick="pickStar('A')">⭐</div>
+        <div id="sB" class="star-dot" onclick="pickStar('B')">⭐</div>
+        <div class="feedback" id="fb3" style="position:relative;z-index:10;margin-top:2rem;"></div>
+    </div>
+
+    <!-- ══ FINAL ══ -->
+    <div class="screen off" id="final">
+        <div class="final-wrap">
+            <div class="final-head">
+                ★ HAPPY 18TH BIRTHDAY, DINDA ★<br>
+                <span>from someone who means every single word</span>
+            </div>
+            <div id="msgBox"></div>
+            <div class="final-sig" id="sig">— selalu bangga, selalu sayang. 💜</div>
+        </div>
+        <div class="surprise-link">
+            <a href="https://littlevoicenote.com/m/95c1fb42" target="_blank" style="color:#ff0080;font-family:'Press Start 2P',monospace;text-shadow:0 0 12px #ff0080;">CLICK HERE FOR A SURPRISE</a>
+        </div>
+
+    </div>
+
+    <script>
+        // ─────────────────────────────────────
+        // UTILS
+        // ─────────────────────────────────────
+        const $ = id => document.getElementById(id);
+        const screens = ['boot', 'welcome', 'p1', 'p2', 'p3', 'final'];
+        const lvMap = { boot: '', welcome: 'STAGE SELECT', p1: 'LV.01 / 03', p2: 'LV.02 / 03', p3: 'LV.03 / 03', final: '★ COMPLETE ★' };
+
+        function go(id) {
+            screens.forEach(s => $(s).classList.add('off'));
+            $(id).classList.remove('off');
+            $('lvBadge').textContent = lvMap[id] || '';
+            if (id === 'final') initFinal();
+            if (id === 'p3') setupP3();
+        }
+
+        // ─────────────────────────────────────
+        // BOOT
+        // ─────────────────────────────────────
+        const bootScript = [
+            { t: 0, cls: 'c-green', tx: 'BIRTHDAY SYSTEM v18.0 INITIALIZING...' },
+            { t: 400, cls: 'c-green', tx: 'LOADING MEMORY BANKS...' },
+            { t: 900, cls: 'c-green', tx: 'SCANNING: senyum yang nggak bisa ditutupin....... OK' },
+            { t: 1350, cls: 'c-green', tx: 'SCANNING: kemana-mana selalu berdua.............. OK' },
+            { t: 1800, cls: 'c-green', tx: 'SCANNING: 1.466 km of daily phone calls......... OK' },
+            { t: 2200, cls: 'c-pink', tx: 'SCANNING: rasa sayang yang tulus.................. OK' },
+            { t: 2650, cls: 'c-yellow', tx: 'WARNING: Terlalu banyak perasaan yang terdeteksi.' },
+            { t: 3100, cls: 'c-pink', tx: 'OVERRIDE: Tetap dikirim. 💜' },
+            { t: 3600, cls: 'c-pink', tx: 'BIRTHDAY.EXE — READY.' },
+        ];
+
+        bootScript.forEach(l => {
+            setTimeout(() => {
+                const el = document.createElement('div');
+                el.className = 'boot-line ' + l.cls;
+                el.textContent = l.tx;
+                $('bootLines').appendChild(el);
+            }, l.delay || l.t);
+        });
+
+        let pct = 0;
+        const bootTick = setInterval(() => {
+            pct += 1.4;
+            if (pct >= 100) { pct = 100; clearInterval(bootTick); setTimeout(() => go('welcome'), 700); }
+            $('bootFill').style.width = pct + '%';
+            $('bootPct').textContent = 'LOADING... ' + Math.floor(pct) + '%';
+        }, 60);
+
+        // Floating pixels on welcome
+        setTimeout(() => {
+            const cols = ['#FF0080', '#00FFFF', '#FFE000', '#9B00FF', '#00FF41'];
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'fpx';
+                p.style.cssText = `left:${Math.random() * 100}%;bottom:0;background:${cols[i % cols.length]};animation-delay:${Math.random() * 7}s;animation-duration:${5 + Math.random() * 4}s`;
+                $('welcome').appendChild(p);
+            }
+        }, 4500);
+
+        // ─────────────────────────────────────
+        // PUZZLE 1 — Find P5 IoT item
+        // ─────────────────────────────────────
+        const p1Items = [
+            { e: '🎵', ok: false }, { e: '🖥️', ok: true }, { e: '📚', ok: false }, { e: '🎨', ok: false },
+            { e: '⚽', ok: false }, { e: '🔧', ok: false }, { e: '🍕', ok: false }, { e: '🌸', ok: false },
+        ].sort(() => Math.random() - 0.5);
+
+        p1Items.forEach(item => {
+            const b = document.createElement('div');
+            b.className = 'ibox' + (item.ok ? ' glow' : '');
+            b.textContent = item.e;
+            b.onclick = () => {
+                if (item.ok) {
+                    b.classList.remove('glow'); b.classList.add('right');
+                    setFb('fb1', true, '✓ MEMORY UNLOCKED — P5 IoT: di sinilah segalanya dimulai.');
+                    setTimeout(() => go('p2'), 2000);
+                } else {
+                    b.classList.add('wrong');
+                    setFb('fb1', false, '✗ Bukan ini... coba lagi.');
+                    setTimeout(() => { b.classList.remove('wrong'); clearFb('fb1'); }, 900);
+                }
+            };
+            $('p1Grid').appendChild(b);
+        });
+
+        // ─────────────────────────────────────
+        // PUZZLE 2 — Memory match
+        // ─────────────────────────────────────
+        const pairs = [
+            { e: '📱' }, // telepon tiap hari
+            { e: '💜' }, // rasa sayang
+            { e: '🌟' }, // bintang
+        ];
+        const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+        let flipped = [], matched = 0, canFlip = true;
+
+        deck.forEach(card => {
+            const wrap = document.createElement('div'); wrap.className = 'mcard';
+            wrap.dataset.e = card.e;
+            wrap.innerHTML = `<div class="mcard-inner"><div class="mcard-face mcard-back"></div><div class="mcard-face mcard-front">${card.e}</div></div>`;
+            wrap.onclick = () => {
+                if (!canFlip || wrap.classList.contains('flipped') || wrap.classList.contains('matched')) return;
+                wrap.classList.add('flipped');
+                flipped.push(wrap);
+                if (flipped.length === 2) {
+                    canFlip = false;
+                    const [a, b] = flipped;
+                    if (a.dataset.e === b.dataset.e) {
+                        a.classList.add('matched'); b.classList.add('matched');
+                        flipped = []; canFlip = true;
+                        matched++;
+                        if (matched === pairs.length) {
+                            setFb('fb2', true, '✓ ALL MEMORIES MATCHED — 3 bulan yang nggak pernah cukup.');
+                            setTimeout(() => go('p3'), 2100);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            a.classList.remove('flipped'); b.classList.remove('flipped');
+                            flipped = []; canFlip = true;
+                        }, 1000);
+                    }
+                }
+            };
+            $('p2Grid').appendChild(wrap);
+        });
+
+        // ─────────────────────────────────────
+        // PUZZLE 3 — Connect stars
+        // ─────────────────────────────────────
+        let pickedStar = null;
+
+        function setupP3() {
+            const sc = $('p3');
+            const sA = $('sA'), sB = $('sB');
+            // random positions
+            sA.style.cssText += 'top:58%;left:12%;';
+            sB.style.cssText += 'top:58%;right:12%;';
+
+            const cv = $('starCanvas');
+            cv.width = sc.offsetWidth; cv.height = sc.offsetHeight;
+        }
+
+        function pickStar(name) {
+            const el = $(name === 'A' ? 'sA' : 'sB');
+            if (!pickedStar) {
+                pickedStar = name;
+                el.classList.add('sel');
+            } else if (pickedStar !== name) {
+                el.classList.add('done');
+                $('sA').classList.remove('sel'); $('sB').classList.remove('sel');
+                $('sA').classList.add('done'); $('sB').classList.add('done');
+                drawLine();
+                pickedStar = null;
+                setFb('fb3', true, '✓ CONNECTION: ∞ — jarak nggak pernah bisa memisahkan.');
+                setTimeout(() => go('final'), 2200);
+            }
+        }
+
+        function drawLine() {
+            const cv = $('starCanvas');
+            const sc = $('p3');
+            const sA = $('sA'), sB = $('sB');
+            const sr = sc.getBoundingClientRect();
+            const rA = sA.getBoundingClientRect();
+            const rB = sB.getBoundingClientRect();
+            const x1 = rA.left - sr.left + rA.width / 2;
+            const y1 = rA.top - sr.top + rA.height / 2;
+            const x2 = rB.left - sr.left + rB.width / 2;
+            const y2 = rB.top - sr.top + rB.height / 2;
+            const ctx = cv.getContext('2d');
+            cv.width = sc.offsetWidth; cv.height = sc.offsetHeight;
+
+            const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+            grad.addColorStop(0, '#FFE000'); grad.addColorStop(0.5, '#ff0080'); grad.addColorStop(1, '#FFE000');
+
+            let t = 0;
+            (function anim() {
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                // static line
+                ctx.save();
+                ctx.strokeStyle = grad; ctx.lineWidth = 2.5;
+                ctx.setLineDash([8, 5]); ctx.shadowBlur = 18; ctx.shadowColor = '#ff0080';
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                ctx.restore();
+                // moving dot
+                if (t <= 1) {
+                    const px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
+                    ctx.save(); ctx.shadowBlur = 30; ctx.shadowColor = '#FFE000'; ctx.fillStyle = '#FFE000';
+                    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                    t += 0.012; requestAnimationFrame(anim);
+                }
+            })();
+        }
+
+        // ─────────────────────────────────────
+        // FINAL MESSAGE
+        // ─────────────────────────────────────
+        const lines = [
+            { t: 'Hei, Dinda.', hi: false },
+            { t: '', hi: false },
+            { t: 'Selamat ulang tahun yang ke-18. ✨', hi: true },
+            { t: '', hi: false },
+            { t: 'Maaf ya cuman bisa bikin ini', hi: false },
+            { t: '', hi: false },
+            { t: 'Kamu adalah orang yang bikin aku bisa sampai di titik ini.', hi: true },
+            { t: 'Literally.', hi: false },
+            { t: '', hi: false },
+            { t: '3 bulan yang kita punya — singkat banget di atas kertas.', hi: false },
+            { t: 'Tapi cukup untuk seumur hidup di dalam hati.', hi: true },
+            { t: '', hi: false },
+            { t: 'Kemana-mana selalu berdua.', hi: false },
+            { t: 'Dan tanpa kamu ngomong apapun — kamu selalu tahu segalanya.', hi: false },
+            { t: 'Itu sesuatu yang rare banget, Din.', hi: true },
+            { t: '', hi: false },
+            { t: 'Sekarang kamu 1.466 km jauhnya.', hi: false },
+            { t: 'Tapi hampir setiap hari kita masih ketemu — lewat telepon.', hi: false },
+            { t: 'Dan itu cukup buat aku. 📱', hi: false },
+            { t: '', hi: false },
+            { t: 'Di hari ke-18 ini, aku cuma mau kamu tau:', hi: false },
+            { t: '', hi: false },
+            { t: 'Aku ingin kamu selalu bahagia.', hi: true },
+            { t: 'Dimanapun kamu berada. Dengan siapapun kamu ada.', hi: false },
+            { t: 'Semoga kamu selalu dikelilingi orang-orang yang baik,', hi: false },
+            { t: 'yang bisa menuntun kamu ke jalan yang benar.', hi: false },
+            { t: '', hi: false },
+            { t: 'Jaga pola makan dan tidurmu ya. 🍚😴', hi: false },
+            { t: 'Punya tujuan dan ambisi — untuk dirimu sendiri.', hi: false },
+            { t: '', hi: false },
+            { t: 'Aku bangga banget sama kamu, Din.', hi: true },
+            { t: 'Bangga kamu bisa berjalan dan bertumpu dengan kakimu sendiri,', hi: false },
+            { t: 'melewati hidup yang nggak pernah mudah.', hi: false },
+            { t: '', hi: false },
+            { t: 'Aku bahagia bisa jadi bagian dari proses kamu bertumbuh. 💜', hi: false },
+            { t: '', hi: false },
+            { t: 'Sampai suatu saat kita dipertemukan lagi —', hi: false },
+            { t: 'dengan versi diri yang jauh lebih baik dari hari ini.', hi: true },
+            { t: '', hi: false },
+            { t: 'Happy 18th, Dinda.', hi: true },
+            { t: 'Happy life. 🎂', hi: true },
+        ];
+
+        function initFinal() {
+            const box = $('msgBox'); box.innerHTML = '';
+            lines.forEach(l => {
+                const el = document.createElement('div');
+                el.className = 'msg-line' + (l.hi ? ' hi' : '');
+                el.textContent = l.t || '\u00A0';
+                box.appendChild(el);
+            });
+            const els = box.querySelectorAll('.msg-line');
+            els.forEach((el, i) => setTimeout(() => el.classList.add('vis'), i * 260));
+            setTimeout(() => {
+                $('sig').style.opacity = '1';
+                burstConfetti();
+                setTimeout(burstConfetti, 1200);
+            }, els.length * 260 + 600);
+        }
+
+        // ─────────────────────────────────────
+        // HELPERS
+        // ─────────────────────────────────────
+        function setFb(id, ok, msg) {
+            const el = $(id);
+            el.className = 'feedback ' + (ok ? 'fb-ok' : 'fb-err');
+            el.textContent = msg;
+        }
+        function clearFb(id) { $(id).textContent = ''; $(id).className = 'feedback'; }
+
+        // ─────────────────────────────────────
+        // CONFETTI
+        // ─────────────────────────────────────
+        const cvc = $('confetti'), cc = cvc.getContext('2d');
+        cvc.width = innerWidth; cvc.height = innerHeight;
+        window.addEventListener('resize', () => { cvc.width = innerWidth; cvc.height = innerHeight; });
+
+        let cpieces = [];
+        const CCOLS = ['#FF0080', '#00FFFF', '#FFE000', '#9B00FF', '#00FF41', '#ffffff'];
+
+        function burstConfetti() {
+            for (let i = 0; i < 180; i++) cpieces.push({
+                x: Math.random() * cvc.width, y: -10,
+                vx: (Math.random() - .5) * 7, vy: 2 + Math.random() * 5,
+                sz: 5 + Math.random() * 8,
+                col: CCOLS[Math.floor(Math.random() * CCOLS.length)],
+                ang: Math.random() * Math.PI * 2, spin: (Math.random() - .5) * .25,
+                op: 1, sh: Math.random() > .5
+            });
+            animC();
+        }
+        function animC() {
+            cc.clearRect(0, 0, cvc.width, cvc.height);
+            cpieces = cpieces.filter(p => p.op > 0.05);
+            if (!cpieces.length) return;
+            cpieces.forEach(p => {
+                cc.save(); cc.globalAlpha = p.op; cc.fillStyle = p.col;
+                cc.translate(p.x, p.y); cc.rotate(p.ang);
+                if (p.sh) { cc.fillRect(-p.sz / 2, -p.sz / 4, p.sz, p.sz / 2); }
+                else { cc.beginPath(); cc.arc(0, 0, p.sz / 2, 0, Math.PI * 2); cc.fill(); }
+                cc.restore();
+                p.x += p.vx; p.y += p.vy; p.ang += p.spin; p.vy += 0.1;
+                if (p.y > cvc.height) p.op -= 0.04;
+            });
+            requestAnimationFrame(animC);
+        }
+    </script>
+</body>
+
+</html>
